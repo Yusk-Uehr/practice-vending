@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('products.index');
 });
 
 Auth::routes();
@@ -22,11 +23,11 @@ Auth::routes();
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/products', [App\Http\Controllers\ProductController::class, 'index']);
-    Route::get('/products/create', [App\Http\Controllers\ProductController::class, 'create']);
-    Route::post('/products', [App\Http\Controllers\ProductController::class, 'store']);
-    Route::get('/products/{id}', [App\Http\Controllers\ProductController::class, 'show']);
-    Route::get('/products/{id}/edit', [App\Http\Controllers\ProductController::class, 'edit']);
-    Route::put('/products/{id}', [App\Http\Controllers\ProductController::class, 'update']);
-    Route::delete('/products/{id}', [App\Http\Controllers\ProductController::class, 'destroy']);
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::get('/products/{id}', [ProductController::class, 'show'])->name('products.show');
+    Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');
+    Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
 });

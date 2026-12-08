@@ -1,151 +1,97 @@
-
 @extends('layouts.app')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/register.css') }}">
+@endpush
 
 @section('content')
 
-<style>
-    .register-container {
-        width: 340px;
-        max-width: 90%;
-        margin: 60px auto;
-        text-align: center;
-    }
+    <div class="register">
 
-    .register-title {
-        font-size: 22px;
-        font-weight: normal;
-        margin-bottom: 35px;
-    }
+        <h2 class="register__title">ユーザー新規登録画面</h2>
 
-    .register-input {
-        width: 100%;
-        height: 30px;
-        padding: 5px 15px;
-        margin-bottom: 25px;
-        border: 1px solid #ccc;
-        border-radius: 0;
-        box-sizing: border-box;
-    }
+        <form method="POST" action="{{ route('register') }}">
+            @csrf
 
-    .register-buttons {
-        display: flex;
-        justify-content: space-around;
-        margin-top: 15px;
-    }
+            <!-- 名前 -->
+            <input
+                id="name"
+                type="text"
+                name="name"
+                class="register__input"
+                placeholder="名前"
+                value="{{ old('name') }}"
+                required
+                autocomplete="name"
+            >
 
-    .register-button {
-        width: 100px;
-        height: 25px;
-        border: none;
-        border-radius: 20px;
-        color: black;
-        cursor: pointer;
-        font-size: 14px;
-        line-height: 25px;
-        padding: 0;
-        text-decoration: none;
-        display: inline-block;
-    }
+            @error('name')
+                <div class="register__error">{{ $message }}</div>
+            @enderror
 
-    .submit-button {
-        background-color: #ff9000;
-    }
+            <!-- パスワード -->
+            <input
+                id="password"
+                type="password"
+                name="password"
+                class="register__input"
+                placeholder="パスワード"
+                required
+                autocomplete="new-password"
+            >
 
-    .back-button {
-        background-color: #00e5ee;
-    }
+            @error('password')
+                <div class="register__error">{{ $message }}</div>
+            @enderror
 
-    .register-error {
-        color: red;
-        font-size: 13px;
-        text-align: left;
-        margin-top: -20px;
-        margin-bottom: 15px;
-    }
-</style>
+            <!-- パスワード確認 -->
+            <input
+                id="passwordConfirm"
+                type="password"
+                name="password_confirmation"
+                class="register__input"
+                placeholder="パスワード確認"
+                required
+                autocomplete="new-password"
+            >
 
-<div class="register-container">
+            <!-- メールアドレス -->
+            <input
+                id="email"
+                type="email"
+                name="email"
+                class="register__input"
+                placeholder="メールアドレス"
+                value="{{ old('email') }}"
+                required
+                autocomplete="email"
+            >
 
-    <h2 class="register-title">ユーザー新規登録画面</h2>
+            @error('email')
+                <div class="register__error">{{ $message }}</div>
+            @enderror
 
-    <form method="POST" action="{{ route('register') }}">
-        @csrf
+            <div class="register__buttons">
 
-        <!-- 名前 -->
-        <input
-            id="name"
-            type="text"
-            name="name"
-            class="register-input"
-            placeholder="名前"
-            value="{{ old('name') }}"
-            required
-            autocomplete="name"
-        >
+                <!-- 新規登録 -->
+                <button
+                    type="submit"
+                    class="register__button register__button--submit"
+                >
+                    新規登録
+                </button>
 
-        @error('name')
-            <div class="register-error">{{ $message }}</div>
-        @enderror
+                <!-- ログイン画面へ戻る -->
+                <a
+                    href="{{ route('login') }}"
+                    class="register__button register__button--back"
+                >
+                    戻る
+                </a>
 
-        <!-- パスワード -->
-        <input
-            id="password"
-            type="password"
-            name="password"
-            class="register-input"
-            placeholder="パスワード"
-            required
-            autocomplete="new-password"
-        >
+            </div>
+        </form>
 
-        @error('password')
-            <div class="register-error">{{ $message }}</div>
-        @enderror
-
-        <!-- パスワード確認 -->
-        <input
-            id="password-confirm"
-            type="password"
-            name="password_confirmation"
-            class="register-input"
-            placeholder="パスワード確認"
-            required
-            autocomplete="new-password"
-        >
-
-        <!-- メールアドレス -->
-        <input
-            id="email"
-            type="email"
-            name="email"
-            class="register-input"
-            placeholder="アドレス"
-            value="{{ old('email') }}"
-            required
-            autocomplete="email"
-        >
-
-        @error('email')
-            <div class="register-error">{{ $message }}</div>
-        @enderror
-
-        <div class="register-buttons">
-
-            <!-- 新規登録 -->
-            <button type="submit"
-                    class="register-button submit-button">
-                新規登録
-            </button>
-
-            <!-- ログイン画面へ戻る -->
-            <a href="{{ route('login') }}"
-               class="register-button back-button">
-                戻る
-            </a>
-
-        </div>
-    </form>
-
-</div>
+    </div>
 
 @endsection

@@ -9,8 +9,13 @@ class Company extends Model
 {
     use HasFactory;
 
-    public function products()
-{
-    return $this->hasMany(Product::class);
-}
+    // 商品とのリレーション
+    public function products() {
+        return $this->hasMany(Product::class);
+    }
+
+    // メーカー一覧を取得する
+    public function getCompanies() {
+        return self::all();
+    }
 }

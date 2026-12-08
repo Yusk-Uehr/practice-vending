@@ -9,8 +9,8 @@ class Sale extends Model
 {
     use HasFactory;
 
-    public function product()
-    {
+    // 商品とのリレーション
+    public function product() {
         return $this->belongsTo(Product::class);
     }
 }

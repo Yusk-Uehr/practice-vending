@@ -8,125 +8,99 @@ use App\Models\Company;
 
 class ProductController extends Controller
 {
-    public function index(Request $request)
-{
-    $query = Product::with('company');
+    // 商品一覧・検索画面
+    public function index(Request $request) {
+        $search = $request->validate([
+            'product_name' => 'nullable|string',
+            'company_id' => 'nullable|integer|exists:companies,id',
+        ]);
 
-    if ($request->filled('product_name')) {
-        $query->where('product_name', 'like', '%' . $request->product_name . '%');
+        $product_name = $search['product_name'] ?? null;
+        $company_id = $search['company_id'] ?? null;
+
+        $product_model = new Product();
+        $products = $product_model->getProducts($product_name, $company_id);
+
+        $company_model = new Company();
+        $companies = $company_model->getCompanies();
+
+        return view('products.index', compact('products', 'companies'));
     }
 
-    if ($request->filled('company_id')) {
-    $query->where('company_id', $request->company_id);
-}
+    // 商品新規登録画面
+    public function create() {
+        $company_model = new Company();
+        $companies = $company_model->getCompanies();
 
-    $products = $query->get();
-    $companies = Company::all();
-
-    return view('products.index', compact('products', 'companies'));
-}
-public function create()
-{
-    $companies = Company::all();
-
-    return view('products.create', compact('companies'));
-
-}
-
-public function store(Request $request)
-{
-    // 入力内容をチェック
-    $request->validate([
-        'product_name' => 'required',
-        'company_id' => 'required',
-        'price' => 'required|numeric',
-        'stock' => 'required|integer',
-        'comment' => 'nullable',
-        'img_path' => 'nullable|image',
-    ]);
-
-    // 商品情報を作成
-    $product = new Product();
-
-    $product->product_name = $request->product_name;
-    $product->company_id = $request->company_id;
-    $product->price = $request->price;
-    $product->stock = $request->stock;
-    $product->comment = $request->comment;
-
-    // 画像が選択されている場合は保存
-    if ($request->hasFile('img_path')) {
-        $imagePath = $request->file('img_path')->store('products', 'public');
-        $product->img_path = $imagePath;
+        return view('products.create', compact('companies'));
     }
 
-    // データベースに保存
-    $product->save();
+    // 商品登録処理
+    public function store(Request $request) {
+        $data = $request->validate([
+            'product_name' => 'required',
+            'company_id' => 'required|exists:companies,id',
+            'price' => 'required|integer|min:0',
+            'stock' => 'required|integer|min:0',
+            'comment' => 'nullable',
+            'img_path' => 'nullable|image',
+        ]);
 
-    return redirect('/products');
-}
+        if ($request->hasFile('img_path')) {
+            $data['img_path'] = $request->file('img_path')->store('products', 'public');
+        }
 
-public function show($id)
-{
-    $product = Product::with('company')->findOrFail($id);
+        $product_model = new Product();
+        $product_model->createProduct($data);
 
-    return view('products.show', compact('product'));
-}
-
-public function edit($id)
-{
-    $product = Product::findOrFail($id);
-
-    $companies = Company::all();
-
-    return view('products.edit', compact('product', 'companies'));
-}
-
-public function update(Request $request, $id)
-{
-    // 入力内容をチェック
-    $request->validate([
-        'product_name' => 'required',
-        'company_id' => 'required|exists:companies,id',
-        'price' => 'required|integer|min:0',
-        'stock' => 'required|integer|min:0',
-        'comment' => 'nullable',
-        'img_path' => 'nullable|image',
-    ]);
-
-    // 更新対象の商品を取得
-    $product = Product::findOrFail($id);
-
-    // 入力内容を商品情報に反映
-    $product->product_name = $request->product_name;
-    $product->company_id = $request->company_id;
-    $product->price = $request->price;
-    $product->stock = $request->stock;
-    $product->comment = $request->comment;
-
-    // 新しい画像が選択されている場合
-    if ($request->hasFile('img_path')) {
-        $imagePath = $request->file('img_path')->store('products', 'public');
-        $product->img_path = $imagePath;
+        return redirect('/products/create');
     }
 
-    // データベースを更新
-    $product->save();
+    // 商品詳細画面
+    public function show($id) {
+        $product_model = new Product();
+        $product = $product_model->getProduct($id);
 
-    // 更新後の商品詳細画面へ移動
-    return redirect('/products/' . $product->id);
-}
+        return view('products.show', compact('product'));
+    }
 
-public function destroy($id)
-{
-    // 削除する商品を取得
-    $product = Product::findOrFail($id);
+    // 商品編集画面
+    public function edit($id) {
+        $product_model = new Product();
+        $product = $product_model->getProduct($id);
 
-    // 商品を削除
-    $product->delete();
+        $company_model = new Company();
+        $companies = $company_model->getCompanies();
 
-    // 商品一覧画面へ戻る
-    return redirect('/products');
-}
+        return view('products.edit', compact('product', 'companies'));
+    }
 
+    // 商品更新処理
+    public function update(Request $request, $id) {
+        $data = $request->validate([
+            'product_name' => 'required',
+            'company_id' => 'required|exists:companies,id',
+            'price' => 'required|integer|min:0',
+            'stock' => 'required|integer|min:0',
+            'comment' => 'nullable',
+            'img_path' => 'nullable|image',
+        ]);
+
+        if ($request->hasFile('img_path')) {
+            $data['img_path'] = $request->file('img_path')->store('products', 'public');
+        }
+
+        $product_model = new Product();
+        $product = $product_model->updateProduct($id, $data);
+
+        return redirect('/products/' . $product->id . '/edit');
+    }
+
+    // 商品削除処理
+    public function destroy($id) {
+        $product_model = new Product();
+        $product_model->deleteProduct($id);
+
+        return redirect('/products');
+    }
 }

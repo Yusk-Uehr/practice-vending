@@ -1,96 +1,78 @@
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        background-color: #f5f5f5;
-        margin: 30px;
-    }
+<link rel="stylesheet" href="{{ asset('css/products-show.css') }}">
 
-    .container {
-        max-width: 600px;
-        margin: 0 auto;
-        background-color: white;
-        padding: 30px;
-        border: 1px solid #ddd;
-    }
+<div class="product-detail">
 
-    .detail-row {
-        display: flex;
-        align-items: center;
-        margin-bottom: 15px;
-    }
+    <h1 class="product-detail__title">商品情報詳細画面</h1>
 
-    .detail-label {
-        width: 120px;
-        flex-shrink: 0;
-        font-weight: bold;
-    }
+    <div class="product-detail__panel">
 
-    .detail-value {
-        flex: 1;
-    }
+        <div class="product-detail__row">
+            <span class="product-detail__label">ID</span>
+            <span class="product-detail__value">{{ $product->id }}</span>
+        </div>
 
-    .form-actions {
-        margin-top: 25px;
-    }
+        <div class="product-detail__row">
+            <span class="product-detail__label">商品画像</span>
 
-    .form-actions a {
-        margin-right: 10px;
-        padding: 6px 12px;
-    }
-</style>
+            <div class="product-detail__image-box">
+                @if ($product->img_path)
+                    <img
+                        src="{{ asset('storage/' . $product->img_path) }}"
+                        alt="商品画像"
+                        class="product-detail__image"
+                    >
+                @else
+                    画像なし
+                @endif
+            </div>
+        </div>
 
-<div class="container">
+        <div class="product-detail__row">
+            <span class="product-detail__label">商品名</span>
+            <span class="product-detail__value">
+                {{ $product->product_name }}
+            </span>
+        </div>
 
-    <h1>商品情報詳細</h1>
+        <div class="product-detail__row">
+            <span class="product-detail__label">メーカー</span>
+            <span class="product-detail__value">
+                {{ $product->company->company_name ?? '' }}
+            </span>
+        </div>
 
-    <div class="detail-row">
-        <span class="detail-label">ID</span>
-        <span class="detail-value">{{ $product->id }}</span>
-    </div>
+        <div class="product-detail__row">
+            <span class="product-detail__label">価格</span>
+            <span class="product-detail__value">¥{{ $product->price }}</span>
+        </div>
 
-    <div class="detail-row">
-        <span class="detail-label">商品画像</span>
-        <span class="detail-value">
-            @if ($product->img_path)
-                <img
-                    src="{{ asset('storage/' . $product->img_path) }}"
-                    alt="商品画像"
-                    width="150"
-                >
-            @else
-                画像なし
-            @endif
-        </span>
-    </div>
+        <div class="product-detail__row">
+            <span class="product-detail__label">在庫数</span>
+            <span class="product-detail__value">{{ $product->stock }}</span>
+        </div>
 
-    <div class="detail-row">
-        <span class="detail-label">商品名</span>
-        <span class="detail-value">{{ $product->product_name }}</span>
-    </div>
+        <div class="product-detail__row">
+            <span class="product-detail__label">コメント</span>
 
-    <div class="detail-row">
-        <span class="detail-label">メーカー</span>
-        <span class="detail-value">{{ $product->company->company_name ?? '' }}</span>
-    </div>
+            <div class="product-detail__comment">{{ $product->comment }}</div>
+        </div>
 
-    <div class="detail-row">
-        <span class="detail-label">価格</span>
-        <span class="detail-value">{{ $product->price }}</span>
-    </div>
+        <div class="product-detail__actions">
+            <a
+                href="{{ route('products.edit', $product->id) }}"
+                class="product-detail__button product-detail__button--edit"
+            >
+                編集
+            </a>
 
-    <div class="detail-row">
-        <span class="detail-label">在庫数</span>
-        <span class="detail-value">{{ $product->stock }}</span>
-    </div>
+            <a
+                href="{{ route('products.index') }}"
+                class="product-detail__button product-detail__button--back"
+            >
+                戻る
+            </a>
+        </div>
 
-    <div class="detail-row">
-        <span class="detail-label">コメント</span>
-        <span class="detail-value">{{ $product->comment }}</span>
-    </div>
-
-    <div class="form-actions">
-        <a href="{{ url('/products/' . $product->id . '/edit') }}">編集</a>
-        <a href="{{ url('/products') }}">戻る</a>
     </div>
 
 </div>

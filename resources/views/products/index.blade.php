@@ -1,130 +1,125 @@
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        background-color: #f5f5f5;
-        margin: 30px;
-    }
+<link rel="stylesheet" href="{{ asset('css/products-index.css') }}">
 
-    h1 {
-        margin-bottom: 25px;
-    }
+<div class="product-list">
 
-    .container {
-        max-width: 1000px;
-        margin: 0 auto;
-        background-color: white;
-        padding: 25px;
-        border: 1px solid #ddd;
-    }
+    <h1>商品一覧画面</h1>
 
-    .search-form {
-        margin: 20px 0;
-    }
+    <form action="{{ route('logout') }}" method="POST">
+        @csrf
+        <button type="submit">ログアウト</button>
+    </form>
 
-    .search-form input,
-    .search-form select {
-        padding: 6px;
-        margin-right: 10px;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 20px;
-    }
-
-    th, td {
-        border: 1px solid #ccc;
-        padding: 10px;
-        text-align: center;
-    }
-
-    th {
-        background-color: #eeeeee;
-    }
-
-    button, .btn {
-        padding: 6px 12px;
-        cursor: pointer;
-    }
-</style>
-
-<div class="container">
-
-<h1>商品一覧</h1>
-<form action="{{ route('logout') }}" method="POST">
-    @csrf
-    <button type="submit">ログアウト</button>
-</form>
-<a href="{{ url('/products/create') }}" class="btn">新規登録</a>
-
-<form action="{{ url('/products') }}" method="GET" class="search-form">
-
-    <label for="product_name">商品名</label>
-    <input
-    type="text"
-    name="product_name"
-    id="product_name"
-    value="{{ request('product_name') }}"
+    <form
+        action="{{ route('products.index') }}"
+        method="GET"
+        class="product-list__search-form"
     >
-
-    <label for="company_id">メーカー</label>
-
-    <select name="company_id" id="company_id">
-        <option value="">すべて</option>
-
-        @foreach ($companies as $company)
-        <option
-        value="{{ $company->id }}"
-        {{ request('company_id') == $company->id ? 'selected' : '' }}
+        <input
+            type="text"
+            name="product_name"
+            id="productName"
+            class="product-list__search-input"
+            placeholder="検索キーワード"
+            aria-label="商品名"
+            value="{{ request('product_name') }}"
         >
-        {{ $company->company_name }}
-    </option>
-        @endforeach
 
-    </select>
+        <select
+            name="company_id"
+            id="companyId"
+            class="product-list__search-select"
+            aria-label="メーカー名"
+        >
+            <option value="">メーカー名（すべて）</option>
 
-    <button type="submit">検索</button>
+            @foreach ($companies as $company)
+                <option
+                    value="{{ $company->id }}"
+                    {{ request('company_id') == $company->id ? 'selected' : '' }}
+                >
+                    {{ $company->company_name }}
+                </option>
+            @endforeach
+        </select>
 
-</form>
+        <button type="submit">検索</button>
+    </form>
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>商品名</th>
-            <th>メーカー</th>
-            <th>価格</th>
-            <th>在庫数</th>
-            <th>操作</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach ($products as $product)
+    <table>
+        <thead>
             <tr>
-                <td>{{ $product->id }}</td>
-                <td>{{ $product->product_name }}</td>
-                <td>{{ $product->company->company_name ?? '' }}</td>
-                <td>{{ $product->price }}</td>
-                <td>{{ $product->stock }}</td>
-                <td>
-                    <a href="{{ url('/products/' . $product->id) }}">詳細</a>
-                    <a href="{{ url('/products/' . $product->id . '/edit') }}">編集</a>
-                    <form
-    action="{{ url('/products/' . $product->id) }}"
-    method="POST"
-    style="display: inline;"
-    onsubmit="return confirm('この商品を削除してもよろしいですか？');"
->
-    @csrf
-    @method('DELETE')
-
-    <button type="submit">削除</button>
-</form>
-                </td>
+                <th>ID</th>
+                <th>商品画像</th>
+                <th>商品名</th>
+                <th>価格</th>
+                <th>在庫数</th>
+                <th>メーカー名</th>
+                <th>
+                    <a
+                        href="{{ route('products.create') }}"
+                        class="product-list__button product-list__button--create"
+                    >
+                        新規登録
+                    </a>
+                </th>
             </tr>
-        @endforeach
-    </tbody>
-</table>
+        </thead>
+
+        <tbody>
+            @forelse ($products as $product)
+                <tr>
+                    <td>{{ $product->id }}</td>
+
+                    <td>
+                        @if ($product->img_path)
+                            <img
+                                src="{{ asset('storage/' . $product->img_path) }}"
+                                alt="{{ $product->product_name }}"
+                                class="product-list__image"
+                            >
+                        @else
+                            画像なし
+                        @endif
+                    </td>
+
+                    <td>{{ $product->product_name }}</td>
+                    <td>¥{{ $product->price }}</td>
+                    <td>{{ $product->stock }}</td>
+                    <td>{{ $product->company->company_name ?? '' }}</td>
+
+                    <td class="product-list__actions">
+                        <a
+                            href="{{ route('products.show', $product->id) }}"
+                            class="product-list__button product-list__button--detail"
+                        >
+                            詳細
+                        </a>
+
+                        <form
+                            action="{{ route('products.destroy', $product->id) }}"
+                            method="POST"
+                            class="product-list__delete-form"
+                        >
+                            @csrf
+                            @method('DELETE')
+
+                            <button
+                                type="submit"
+                                class="product-list__button product-list__button--delete"
+                            >
+                                削除
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7">該当する商品がありません。</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
 
 </div>
+
+<script src="{{ asset('js/products-index.js') }}" defer></script>

@@ -36,8 +36,7 @@ class RegisterController extends Controller
      *
      * @return void
      */
-    public function __construct()
-    {
+    public function __construct() {
         $this->middleware('guest');
     }
 
@@ -46,8 +45,7 @@ class RegisterController extends Controller
      *
      * @return \Illuminate\Contracts\Validation\Validator
      */
-    protected function validator(array $data)
-    {
+    protected function validator(array $data) {
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
@@ -60,8 +58,7 @@ class RegisterController extends Controller
      *
      * @return User
      */
-    protected function create(array $data)
-    {
+    protected function create(array $data) {
         return User::create([
             'name' => $data['name'],
             'email' => $data['email'],
@@ -69,15 +66,11 @@ class RegisterController extends Controller
         ]);
     }
 
-    public function register(Request $request)
-{
-    // 入力内容をチェック
-    $this->validator($request->all())->validate();
+    public function register(Request $request) {
+        $this->validator($request->all())->validate();
 
-    // ユーザーをデータベースに登録
-    $this->create($request->all());
+        $this->create($request->all());
 
-    // ログイン画面へ移動
-    return redirect('/login');
-}
+        return redirect('/login');
+    }
 }
