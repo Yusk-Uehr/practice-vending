@@ -2,18 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Company;
+use App\Http\Requests\SearchProductRequest;
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 
 class ProductController extends Controller
 {
     // 商品一覧・検索画面
-    public function index(Request $request) {
-        $search = $request->validate([
-            'product_name' => 'nullable|string',
-            'company_id' => 'nullable|integer|exists:companies,id',
-        ]);
+    public function index(SearchProductRequest $request) {
+        $search = $request->validated();
 
         $product_name = $search['product_name'] ?? null;
         $company_id = $search['company_id'] ?? null;
@@ -36,15 +35,8 @@ class ProductController extends Controller
     }
 
     // 商品登録処理
-    public function store(Request $request) {
-        $data = $request->validate([
-            'product_name' => 'required',
-            'company_id' => 'required|exists:companies,id',
-            'price' => 'required|integer|min:0',
-            'stock' => 'required|integer|min:0',
-            'comment' => 'nullable',
-            'img_path' => 'nullable|image',
-        ]);
+    public function store(StoreProductRequest $request) {
+        $data = $request->validated();
 
         if ($request->hasFile('img_path')) {
             $data['img_path'] = $request->file('img_path')->store('products', 'public');
@@ -76,15 +68,8 @@ class ProductController extends Controller
     }
 
     // 商品更新処理
-    public function update(Request $request, $id) {
-        $data = $request->validate([
-            'product_name' => 'required',
-            'company_id' => 'required|exists:companies,id',
-            'price' => 'required|integer|min:0',
-            'stock' => 'required|integer|min:0',
-            'comment' => 'nullable',
-            'img_path' => 'nullable|image',
-        ]);
+    public function update(UpdateProductRequest $request, $id) {
+        $data = $request->validated();
 
         if ($request->hasFile('img_path')) {
             $data['img_path'] = $request->file('img_path')->store('products', 'public');
